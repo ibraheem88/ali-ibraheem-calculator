@@ -480,6 +480,13 @@ describe('S-9 invalid amounts', () => {
     expect(invalid(calculateSplit(even({ tax }))).fieldErrors.tax).toBe(message)
   })
 
+  it('accepts a decimal comma from a comma-decimal keypad, in every amount field', () => {
+    const evenResult = ok(calculateSplit(even({ subtotal: '12,50', tax: '1,5', tip: '12,5' })))
+    expect([evenResult.subtotalCents, evenResult.taxCents, evenResult.tipBasisPoints]).toEqual([1250, 150, 1250])
+    const items = ok(calculateSplit(byItem([['Beer', '6,50', ['Sam']]])))
+    expect(items.subtotalCents).toBe(650)
+  })
+
   it('accepts 100000 and spaces around a number', () => {
     expect(ok(calculateSplit(even({ subtotal: '100000' }))).subtotalCents).toBe(10_000_000)
     expect(ok(calculateSplit(even({ subtotal: ' 12.5 ' }))).subtotalCents).toBe(1250)

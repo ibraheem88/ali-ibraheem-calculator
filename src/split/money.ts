@@ -21,18 +21,25 @@ export type Parsed = { ok: true; value: number } | { ok: false; error: ParseErro
 // The "has at least one digit" check is done separately.
 const DECIMAL = /^(\d*)(?:\.(\d*))?$/
 
+// "12,50", "12,5" or ",5": a decimal comma followed by 1 or 2 final digits.
+const DECIMAL_COMMA = /^\d*,\d{1,2}$/
+
 /**
- * Parses text such as "12.50" into hundredths (cents for an amount, basis
- * points for a percentage). Rejects anything that is not plain digits with an
- * optional decimal point and at most 2 decimal places, so "1e3", "1,000" and
- * "$12" are errors rather than being guessed at.
+ * Parses text such as "12.50" or "12,50" into hundredths (cents for an amount,
+ * basis points for a percentage). Rejects anything that is not plain digits
+ * with an optional decimal point (or decimal comma) and at most 2 decimal
+ * places, so "1e3", "1,000" and "$12" are errors rather than being guessed at.
  */
 function parseHundredths(raw: string, max: number): Parsed {
   const text = raw.trim()
   if (text === '') return { ok: false, error: 'empty' }
 
   const negative = text.startsWith('-')
-  const body = negative ? text.slice(1) : text
+  const unsigned = negative ? text.slice(1) : text
+  // A phone keypad set to a comma-decimal region types "12,50". A comma counts
+  // as the decimal point only when exactly 1 or 2 digits follow it at the end;
+  // "1,000" could mean one thousand, so any other comma stays an error.
+  const body = DECIMAL_COMMA.test(unsigned) ? unsigned.replace(',', '.') : unsigned
   const match = DECIMAL.exec(body)
   if (!match || !/\d/.test(body)) return { ok: false, error: 'not-a-number' }
   if (negative) return { ok: false, error: 'negative' }

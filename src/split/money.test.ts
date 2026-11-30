@@ -18,6 +18,34 @@ describe('parseAmount (S-9)', () => {
     expect(parseAmount(raw)).toEqual({ ok: true, value: cents })
   })
 
+  // A phone keypad set to a comma-decimal region types "12,50".
+  it.each([
+    ['12,50', 1250],
+    ['12,5', 1250],
+    [',5', 50],
+    ['0,01', 1],
+    [' 12,50 ', 1250],
+    ['100000,00', 10_000_000],
+  ])('accepts a decimal comma: %j as %i cents', (raw, cents) => {
+    expect(parseAmount(raw)).toEqual({ ok: true, value: cents })
+  })
+
+  // A comma followed by 3 digits could be a thousands separator, so it is ambiguous.
+  it.each(['1,000', '12,345', '1,000.50', '1,000,000', '12,', ',', '1,2,3', '12.5,0', '12,5.0'])(
+    'rejects %j: a comma only counts as the decimal point before 1 or 2 final digits',
+    (raw) => {
+      expect(parseAmount(raw)).toEqual({ ok: false, error: 'not-a-number' })
+    },
+  )
+
+  it('reports a negative comma amount as negative', () => {
+    expect(parseAmount('-12,50')).toEqual({ ok: false, error: 'negative' })
+  })
+
+  it('reports a decimal comma over the limit as too large', () => {
+    expect(parseAmount('100000,01')).toEqual({ ok: false, error: 'too-large' })
+  })
+
   it.each(['abc', '12a', '1e3', '1,000', '$12', '.', '1.2.3', '- 5', '--5', '+5', 'Infinity', 'NaN', '١٢'])(
     'rejects %j as not a number',
     (raw) => {
@@ -49,6 +77,8 @@ describe('parseTipPercent (S-10)', () => {
     ['12.5', 1250],
     ['12.05', 1205],
     ['100', 10_000],
+    ['12,5', 1250],
+    ['12,05', 1205],
   ])('accepts %j as %i basis points', (raw, bp) => {
     expect(parseTipPercent(raw)).toEqual({ ok: true, value: bp })
   })
