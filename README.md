@@ -2,7 +2,7 @@
 
 A calculator for a group that has eaten out together. One person pays the whole bill. The app works out what everyone else owes them, tax and tip included, either split evenly or by what each person ordered.
 
-It is a React Native app built with Expo. It runs in the browser through React Native Web, and on a phone through Expo Go.
+It is a React Native app built with Expo. The main way to run it is in a web browser (through React Native Web), on a computer or on a phone. It can also run in Expo Go, which is optional and needs a free Expo account.
 
 ## Who it is for, and why this calculator
 
@@ -35,9 +35,7 @@ What the app does:
 - **Node.js 22.13 or later**: any of 22.13+, 24.3+, 26 or 27+. Expo SDK 58 and Vitest 5 do not support Node 20, 23 or 25. The exact range is in `package.json` under `engines`. Developed and tested with Node 22.17.0.
 - **npm**, which comes with Node.
 - **A current version of Chrome, Edge, Firefox or Safari.**
-- **Optional:** a phone with **Expo Go** from the App Store or Google Play. Expo Go must be a recent version, because the app uses Expo SDK 58.
-
-No accounts, API keys or cloud services are needed.
+No accounts, API keys or cloud services are needed to run the app in a browser. The optional Expo Go route needs a free Expo account (see below).
 
 ## Install and start
 
@@ -46,15 +44,28 @@ npm install
 npx expo start --web
 ```
 
-The app opens in your browser at http://localhost:8081. If it doesn't open on its own, go to that address, or press `w` in the terminal. The layout is designed for a phone. On a desktop browser it stays at phone width, and the browser's device toolbar (for example Chrome DevTools, iPhone size) shows it as it appears on a phone.
+This is the main way to run the app. It opens in your browser at http://localhost:8081. If it doesn't open on its own, go to that address, or press `w` in the terminal. The layout is designed for a phone. On a desktop browser it stays at phone width, and the browser's device toolbar (for example Chrome DevTools, iPhone size) shows it as it appears on a phone.
 
-### On a phone with Expo Go
+### In a phone's browser (no account needed)
 
-```bash
-npx expo start
-```
+With `npx expo start --web` running, open `http://<your computer's local IP address>:8081` in the phone's browser, for example `http://192.168.1.20:8081`. The phone and the computer must be on the same Wi-Fi network. On macOS, `ipconfig getifaddr en0` prints the address. On Windows, `ipconfig` lists it as "IPv4 Address".
 
-Scan the QR code in the terminal: with the Camera app on iOS, or from inside Expo Go on Android. The phone and the computer must be on the same Wi-Fi network. If the phone can't connect (for example on a guest or office network), run `npx expo start --tunnel` instead. Expo may ask to install `@expo/ngrok` the first time.
+This is plain `http`, so the browser may block the clipboard. If "Copy summary" can't copy, the app says so and shows the summary in a text box to copy by hand (story S-12).
+
+### In Expo Go (optional, needs a free Expo account)
+
+At the time of writing, Expo Go on iOS will only open a project from the development server if you are signed in to the same free Expo account on the phone (in Expo Go) and in the terminal. The app itself uses no Expo services; the sign-in is only required to open it in Expo Go.
+
+1. Install a recent version of **Expo Go** from the App Store or Google Play. The app uses Expo SDK 58.
+2. Create a free account at expo.dev, and sign in to it in Expo Go.
+3. In the project folder, run:
+
+   ```bash
+   npx expo login
+   npx expo start
+   ```
+
+4. Scan the QR code in the terminal: with the Camera app on iOS, or from inside Expo Go on Android. The phone and the computer must be on the same Wi-Fi network. If the phone can't connect, for example on a guest or office network, run `npx expo start --tunnel` instead. Expo may ask to install `@expo/ngrok` the first time.
 
 ## Tests and checks
 
@@ -71,7 +82,7 @@ The tests are in `src/split/*.test.ts` and are grouped by user story. Most of th
 - each person's breakdown adds up to their share
 - even-split shares are never more than 0.01 apart
 
-The tests cover the calculation, not the screens. During development, the UI was also checked in Chrome at phone size with a throwaway Playwright script. It ran 33 checks drawn from the acceptance criteria, including live updates, switching modes, the 50-person limit and the copy summary fallback. That script is not part of this repository. The screens should be checked by hand against [docs/user-stories.md](docs/user-stories.md).
+The tests cover the calculation, not the screens. During development, the UI was also checked by hand in a phone's browser, and in Chrome at phone size with a throwaway Playwright script. It ran 33 checks drawn from the acceptance criteria, including live updates, switching modes, the 50-person limit and the copy summary fallback. That script is not part of this repository. The screens should be checked by hand against [docs/user-stories.md](docs/user-stories.md).
 
 ## Project structure
 
