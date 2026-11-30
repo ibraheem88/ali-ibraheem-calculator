@@ -132,4 +132,3 @@ None. Every change to the code was made by the AI tool in the recorded session.
 ## Known issues
 
 - **`npm audit` reports 3 moderate vulnerabilities**, all from one advisory in `minimatch` ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), a denial of service through crafted glob patterns). It is pulled in by `expo` → `@expo/fingerprint`. This package runs on the developer's machine when Expo fingerprints the project for builds, and it only reads glob patterns from the project's own config. It is not in the app: I checked the iOS and Android bundles and it is not there. The fix npm suggests (`npm audit fix --force`) would downgrade to Expo SDK 52, which current Expo Go does not support, so I left it until Expo ships an update.
-- **No live URL.** The app is meant to be run locally with the commands above.
