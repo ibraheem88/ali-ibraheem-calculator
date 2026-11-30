@@ -21,6 +21,8 @@ describe('parseAmount (S-9)', () => {
   // A phone keypad set to a comma-decimal region types "12,50".
   it.each([
     ['12,50', 1250],
+    // Typing "12,5" passes through "12,"; accepted like "12." so there is no error flash.
+    ['12,', 1200],
     ['12,5', 1250],
     [',5', 50],
     ['0,01', 1],
@@ -31,8 +33,8 @@ describe('parseAmount (S-9)', () => {
   })
 
   // A comma followed by 3 digits could be a thousands separator, so it is ambiguous.
-  it.each(['1,000', '12,345', '1,000.50', '1,000,000', '12,', ',', '1,2,3', '12.5,0', '12,5.0'])(
-    'rejects %j: a comma only counts as the decimal point before 1 or 2 final digits',
+  it.each(['1,000', '12,345', '1,000.50', '1,000,000', '1,000,', ',', '1,2,3', '12.5,0', '12,5.0', '12,,'])(
+    'rejects %j: a comma only counts as the decimal point before 0 to 2 final digits',
     (raw) => {
       expect(parseAmount(raw)).toEqual({ ok: false, error: 'not-a-number' })
     },

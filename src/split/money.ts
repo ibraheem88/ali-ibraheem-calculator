@@ -22,7 +22,9 @@ export type Parsed = { ok: true; value: number } | { ok: false; error: ParseErro
 const DECIMAL = /^(\d*)(?:\.(\d*))?$/
 
 // "12,50", "12,5" or ",5": a decimal comma followed by 1 or 2 final digits.
-const DECIMAL_COMMA = /^\d*,\d{1,2}$/
+// "12,": a trailing comma after digits, like "12.", so typing "12,5" never
+// passes through an error. A lone "," is still not a number.
+const DECIMAL_COMMA = /^\d*,\d{1,2}$|^\d+,$/
 
 /**
  * Parses text such as "12.50" or "12,50" into hundredths (cents for an amount,
@@ -37,7 +39,7 @@ function parseHundredths(raw: string, max: number): Parsed {
   const negative = text.startsWith('-')
   const unsigned = negative ? text.slice(1) : text
   // A phone keypad set to a comma-decimal region types "12,50". A comma counts
-  // as the decimal point only when exactly 1 or 2 digits follow it at the end;
+  // as the decimal point only when 0, 1 or 2 digits follow it at the end;
   // "1,000" could mean one thousand, so any other comma stays an error.
   const body = DECIMAL_COMMA.test(unsigned) ? unsigned.replace(',', '.') : unsigned
   const match = DECIMAL.exec(body)

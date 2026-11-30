@@ -70,7 +70,7 @@ At the time of writing, Expo Go on iOS will only open a project from the develop
 ## Tests and checks
 
 ```bash
-npm test            # Vitest: 172 tests for the calculation module
+npm test            # Vitest: 174 tests for the calculation module
 npm run typecheck   # TypeScript, strict mode
 npm run lint        # oxlint
 ```
@@ -113,7 +113,7 @@ None. Every change to the code was made by the AI tool in the recorded session.
 ## Assumptions
 
 - **One currency, 2 decimal places, no currency symbol.** Amounts are shown like `1,234.50`.
-- **Decimal point or decimal comma.** A comma followed by 1 or 2 final digits is the decimal point (`12,50` is 12.50), because phones in many regions put a comma on the decimal keypad. Any other comma is rejected, because `1,000` could mean one thousand or one. Thousands separators are not accepted.
+- **Decimal point or decimal comma.** A comma followed by 1 or 2 final digits is the decimal point (`12,50` is 12.50), because phones in many regions put a comma on the decimal keypad. A trailing comma (`12,`) is accepted like `12.`, so there is no error while typing. Any other comma is rejected, because `1,000` could mean one thousand or one. Thousands separators are not accepted.
 - **Limits.**
   - Each amount and the item subtotal can be at most 100,000.00.
   - The tip is 0% to 100%, with up to 2 decimal places.
