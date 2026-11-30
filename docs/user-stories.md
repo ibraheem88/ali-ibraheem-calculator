@@ -170,7 +170,7 @@ As a Group Member, I want the Payer to be able to send me the result and my brea
 
 - Given a split by item result, then the heading reads "Bill split (by item)", and each person's lines are the S-8 breakdown lines: one line for each of their items, "Items", "Tax and tip" and, if they received leftover cents, "Rounding". A person with no items has the line "No items".
 - Given a tip of `12.5`, then the tip line reads "Tip (12.5% of …)".
-- Given the browser will not let the app use the clipboard (for example, a page opened over plain `http` on another device), when the Payer taps "Copy summary", then I see "Couldn't copy. Select the text below and copy it." and the summary is shown in a text box that can be selected.
+- Given the browser refuses to copy (it blocks both the Clipboard API and the older copy command), when the Payer taps "Copy summary", then I do not see "Copied". Instead I see "Couldn't copy. Select the text below and copy it." and the summary is shown in a text box that can be selected.
 
 ## Not implemented
 
